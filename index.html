@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Resume Builder</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    padding: 30px;
+    background: #eef2f7;
+    color: #222;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+h1 {
+    text-align: center;
+    color: #1e3a8a;
+}
+
+h2 {
+    color: #2563eb;
+    border-bottom: 2px solid #2563eb;
+    padding-bottom: 8px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+#resumePreview {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+#resumePreview h2 {
+    color: #222;
+    border-bottom: 1px solid #888;
+}
+
+@media(max-width: 750px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+    body {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Personal Resume Builder</h1>
+
+<div class="container">
+
+<div class="card">
+<h2>Enter Your Details</h2>
+
+<input id="name" placeholder="Full Name">
+<input id="email" placeholder="Email Address">
+<input id="phone" placeholder="Phone Number">
+
+<textarea id="skills" placeholder="Skills" rows="3"></textarea>
+<textarea id="education" placeholder="Education Details" rows="3"></textarea>
+<textarea id="project" placeholder="Project Details" rows="4"></textarea>
+
+<button onclick="generateResume()">Generate Resume</button>
+<button onclick="downloadResume()">Download Resume</button>
+</div>
+
+<div class="card">
+<h2>Resume Preview</h2>
+<div id="resumePreview">
+<p>Fill in your details and click Generate Resume.</p>
+</div>
+</div>
+
+<script>
+function safe(text) {
+    return text.replace(/[&<>"']/g, function(char) {
+        return {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[char];
+    });
+}
+
+function generateResume() {
+    const name = safe(document.getElementById("name").value);
+    const email = safe(document.getElementById("email").value);
+    const phone = safe(document.getElementById("phone").value);
+    const skills = safe(document.getElementById("skills").value);
+    const education = safe(document.getElementById("education").value);
+    const project = safe(document.getElementById("project").value);
+
+    document.getElementById("resumePreview").innerHTML = `
+        <h1>${name || "Your Name"}</h1>
+        <p>${email} | ${phone}</p>
+
+        <h2>Skills</h2>
+        <p>${skills.replace(/\n/g, "<br>")}</p>
+
+        <h2>Education</h2>
+        <p>${education.replace(/\n/g, "<br>")}</p>
+
+        <h2>Projects</h2>
+        <p>${project.replace(/\n/g, "<br>")}</p>
+    `;
+}
+
+function downloadResume() {
+    generateResume();
+
+    const content = document.getElementById("resumePreview").innerHTML;
+    const fileContent = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="UTF-8">
+    <title>My Resume</title>
+    <style>
+        body { font-family: Arial; margin: 40px; line-height: 1.6; }
+        h2 { border-bottom: 1px solid #555; padding-bottom: 5px; }
+    </style>
+    </head>
+    <body>${content}</body>
+    </html>`;
+
+    const blob = new Blob([fileContent], { type: "text/html" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "MyResume.html";
+    link.click();
+    URL.revokeObjectURL(link.href);
+}
+</script>
+
+</body>
+</html>
